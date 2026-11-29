@@ -383,7 +383,7 @@ class SequenceScorer(object):
             all_ffn_matching_dims_count = []
             all_dim_pattern_embedding = torch.stack(all_fc2_params) * torch.stack(coeffs).view(16, 1, 4096)
             for layer_i in range(num_layers):
-                layer_output_pred = all_layer_output_argmax[layer_i]
+                ffn_pred = all_ffn_argmax[layer_i]
                 layer_dim_pattern_embedding = all_dim_pattern_embedding[layer_i].T
                 num_parts = 16
                 part_size = int(4096 / num_parts)
@@ -403,7 +403,7 @@ class SequenceScorer(object):
                     torch.cuda.empty_cache()
 
                 dim_pattern_pred = torch.cat(parts_res)
-                matching_pred_dims = (dim_pattern_pred == layer_output_pred).sum().cpu().item()
+                matching_pred_dims = (dim_pattern_pred == ffn_pred).sum().cpu().item()
                 all_ffn_matching_dims_count.append(matching_pred_dims)
 
             if self.extract_mode == "dim":
